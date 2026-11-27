@@ -1,0 +1,12 @@
+langgraph
+langchain-core
+langchain-community
+langchain-qdrant
+langchain-text-splitters
+langchain-huggingface
+qdrant-client
+sentence-transformers
+pypdf
+pymupdf
+rapidocr-onnxruntime
+python-dotenv
