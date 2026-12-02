@@ -1,6 +1,9 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useState, useEffect, useRef } from "react";
 import { uploadPDF, askQuestion } from "./api";
 import "./App.css";
+import reragHero from "./assets/rerag-hero.jpeg";
 
 function App() {
   const [question, setQuestion] = useState("");
@@ -24,7 +27,7 @@ function App() {
   const documentSectionRef = useRef(null);
   const chatSectionRef = useRef(null);
 
-  const MAX_FILE_SIZE = 20 * 1024 * 1024;
+  const MAX_FILE_SIZE = 100 * 1024 * 1024;
   const MAX_DOCUMENTS = 10;
 
   // Automatically scroll to the latest message
@@ -108,14 +111,16 @@ function App() {
     return fileList.reduce((total, file) => total + file.size, 0);
   }
 
-  // Upload and validate PDF files, then send them to the backend
+  // Upload and validate PDF files
   async function handleFileUpload(event) {
     const selectedFiles = Array.from(event.target.files);
+
     if (selectedFiles.length === 0) return;
 
     let addedFiles = [];
     let rejectedFiles = [];
     let duplicateFiles = [];
+
     const updatedDocuments = [...documents];
 
     selectedFiles.forEach((file) => {
@@ -254,7 +259,7 @@ function App() {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   }
 
-  // Format message timestamps for the chat UI
+  // Format message timestamps
   function formatMessageTime(timestamp) {
     if (!timestamp) return "";
 
@@ -265,7 +270,6 @@ function App() {
   }
 
   // Send a message
-    // Send a message
   async function handleSendMessage() {
     const trimmedQuestion = question.trim();
 
@@ -332,7 +336,7 @@ function App() {
     setIsThinking(true);
 
     try {
-      // Send question to the real backend
+      // Send question to the backend
       const result = await askQuestion(
         trimmedQuestion,
         selectedDocument.filename
@@ -419,7 +423,9 @@ function App() {
       <aside className="sidebar">
 
         <div className="brand">
-          <div className="brand-icon">R</div>
+          <div className="brand-icon">
+          <img src={reragHero} alt="ReRAG" />
+          </div>
           <span>ReRAG</span>
         </div>
 
@@ -478,7 +484,7 @@ function App() {
             </p>
           ) : (
             chats.map((chat) => (
-                            <div
+              <div
                 className={`history-row ${
                   activeChatId === chat.id
                     ? "active"
@@ -505,7 +511,6 @@ function App() {
                 </button>
 
               </div>
-
             ))
           )}
 
@@ -555,21 +560,34 @@ function App() {
 
         <section className="workspace">
 
-          {/* Welcome Section */}
-          <div className="welcome">
+          {/* Welcome / Hero Section */}
+          <div className="welcome hero-section">
+            <div className="hero-visual">
+              <img src={reragHero} alt="ReRAG retrieval and refinement workflow" />
+            </div>
 
-            <div className="welcome-icon">✦</div>
+            <div className="hero-content">
+              <div className="hero-eyebrow">
+                <span className="hero-eyebrow-dot"></span>
+                RETRIEVAL ENHANCED RAG
+              </div>
 
-            <h1>
-              Welcome to <span>ReRAG</span>
-            </h1>
+              <h1>
+                Welcome to <span>ReRAG</span>
+              </h1>
 
-            <p>
-              Your intelligent research assistant.
-              Upload documents, ask questions, and get answers
-              backed by relevant sources.
-            </p>
+              <p>
+                Your intelligent research assistant with a self-evaluating
+                retrieval pipeline. Upload documents, ask questions, and get
+                answers grounded in relevant context.
+              </p>
 
+              <div className="hero-features">
+                <div><span className="feature-check">✓</span> Retrieve relevant information</div>
+                <div><span className="feature-check">✓</span> Evaluate and refine the context</div>
+                <div><span className="feature-check">✓</span> Generate grounded answers</div>
+              </div>
+            </div>
           </div>
 
           {/* PDF Upload Area */}
@@ -578,34 +596,32 @@ function App() {
             ref={documentSectionRef}
           >
 
-            <div className="upload-icon">↑</div>
+            <div className="upload-panel">
+              <div className="upload-panel-main">
+                <div className="upload-icon">↑</div>
+                <h2>Upload your documents</h2>
+                <p>Add PDFs and let ReRAG help you understand their content.</p>
 
-            <h2>Upload your documents</h2>
+                
 
-            <p>
-              Add PDFs and let ReRAG help you understand
-              their content.
-            </p>
+                <label className="upload-button">
+                  Choose PDF
+                  <input
+                    type="file"
+                    accept=".pdf,application/pdf"
+                    multiple
+                    hidden
+                    onChange={handleFileUpload}
+                  />
+                </label>
+              </div>
 
-            <div className="upload-guidelines">
-              <span>PDF files only</span>
-              <span>Maximum 20 MB per file</span>
-              <span>Maximum 10 documents</span>
+              <div className="upload-side-note">
+                <div><span className="upload-note-icon">▣</span> PDF files only</div>
+                <div><span className="upload-note-icon">↗</span> Up to 100 MB per file</div>
+                <div><span className="upload-note-icon">＋</span> Up to 10 documents</div>
+              </div>
             </div>
-
-            <label className="upload-button">
-
-              Choose PDF
-
-              <input
-                type="file"
-                accept=".pdf,application/pdf"
-                multiple
-                hidden
-                onChange={handleFileUpload}
-              />
-
-            </label>
 
             {/* Upload Feedback */}
             {documentFeedback && (
@@ -741,12 +757,14 @@ function App() {
             </div>
 
           </div>
-                    {/* Chat Area */}
+
+          {/* Chat Area */}
           <div
             className="chat-card"
             ref={chatSectionRef}
           >
 
+            {/* Chat Heading */}
             <div className="chat-heading">
 
               <div>
@@ -759,39 +777,6 @@ function App() {
               </div>
 
             </div>
-
-            {/* Suggested Questions */}
-            {messages.length === 0 && (
-
-              <div className="suggestions">
-
-                <button
-                  onClick={() =>
-                    setQuestion("Summarize my document")
-                  }
-                >
-                  Summarize my document
-                </button>
-
-                <button
-                  onClick={() =>
-                    setQuestion("Explain the key concepts")
-                  }
-                >
-                  Explain key concepts
-                </button>
-
-                <button
-                  onClick={() =>
-                    setQuestion("Generate quiz questions")
-                  }
-                >
-                  Generate quiz questions
-                </button>
-
-              </div>
-
-            )}
 
             {/* Conversation */}
             <div
@@ -812,8 +797,10 @@ function App() {
                       : "ReRAG"}
                   </div>
 
-                  <div className="message-bubble">
-                    {message.content}
+                  <div className="message-bubble markdown-content">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {message.content}
+                  </ReactMarkdown>
                   </div>
 
                   <div

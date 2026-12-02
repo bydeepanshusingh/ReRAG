@@ -1,0 +1,28 @@
+
+# Frontend dependencies and archives
+/frontend/node_modules/
+/frontend/node_modules.zip
+/frontend/dist/
+
+# Backend uploaded documents
+/CRAG/backend/uploads/
+
+# Python environments and cache
+/CRAG/venv/
+/CRAG/venv
+/CRAG/**/__pycache__/
+/CRAG/**/*.pyc
+
+# Environment variables
+/CRAG/.env
+.env
+**/.env
+!.env.example
+
+# Vector database
+/CRAG/qdrant_data/
+
+# IDE and OS files
+.vscode/
+.DS_Store
+Thumbs.db

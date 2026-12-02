@@ -15,3 +15,15 @@ qdrant_data/
 .vscode/
 .DS_Store
 Thumbs.db
+# Uploaded documents and runtime files
+backend/uploads/
+
+# Large unnecessary archives
+frontend/node_modules.zip
+
+# Environment variables
+.env
+**/.env
+
+# Python cache
+**/__pycache__/
